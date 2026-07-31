@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I built an AI reliability harness, then had five critics try to break it</title>
+<style>
+  :root{--bg:#fff;--ink:#1a1a1a;--mut:#555;--dim:#888;--line:#e6e6e6;--panel:#faf9f7;--acc:#b5851f;--acc2:#3a5fcc;--danger:#c4463c;--good:#2f8f52;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;}
+  @media (prefers-color-scheme:dark){:root{--bg:#1a1a1a;--ink:#ededed;--mut:#a8a8a8;--dim:#7d7d7d;--line:#333;--panel:#232323;--acc:#e8b04b;--acc2:#7aa2f7;--danger:#f0736a;--good:#6fd08c;}}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .col{max-width:680px;margin:0 auto;padding:56px 24px 120px}
+  .toolbar{max-width:680px;margin:0 auto;padding:14px 24px 0;font-family:var(--sans);font-size:13px;color:var(--dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .toolbar a{color:var(--acc2);text-decoration:none}
+  .badge{font-family:var(--mono);font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:20px;padding:4px 10px}
+  h1{font-family:var(--sans);font-weight:800;font-size:37px;line-height:1.15;letter-spacing:-.02em;margin:8px 0 10px}
+  .sub{font-family:var(--sans);font-size:19px;color:var(--mut);margin:0 0 22px;line-height:1.4}
+  .meta{font-family:var(--sans);font-size:14px;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:30px}
+  .meta b{color:var(--ink);font-weight:600}
+  p{margin:0 0 22px}
+  h2{font-family:var(--sans);font-weight:750;font-size:26px;line-height:1.2;letter-spacing:-.01em;margin:44px 0 16px}
+  strong,b{font-weight:700}
+  blockquote{margin:26px 0;padding:4px 0 4px 22px;border-left:3px solid var(--acc);font-style:italic;color:var(--ink);font-size:22px;line-height:1.4}
+  code{font-family:var(--mono);font-size:15px;background:var(--panel);padding:2px 6px;border-radius:5px}
+  a{color:var(--acc2)}hr{border:none;border-top:1px solid var(--line);margin:40px 0}
+  .fig-note{font-family:var(--sans);font-size:13px;color:var(--dim);text-align:center;margin:-6px 0 30px}
+  .dia{font-family:var(--sans);margin:30px 0}
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:nowrap}
+  .fnode{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center}
+  .fnode.accent{border-color:color-mix(in srgb,var(--acc) 45%,var(--line));background:color-mix(in srgb,var(--acc) 8%,var(--panel))}
+  .fnode.danger{border-color:color-mix(in srgb,var(--danger) 45%,var(--line));background:color-mix(in srgb,var(--danger) 8%,var(--panel))}
+  .fnode .fk{font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin-bottom:7px;font-weight:700;line-height:1.3}
+  .fnode.accent .fk{color:var(--acc)} .fnode.danger .fk{color:var(--danger)}
+  .fnode .ft{font-weight:700;font-size:14px;line-height:1.2} .fnode .fs{font-size:11px;color:var(--mut);margin-top:6px}
+  .farrow{display:flex;align-items:center;padding:0 5px;color:var(--dim);font-size:18px}
+  @media(max-width:560px){.flow{flex-direction:column}.farrow{transform:rotate(90deg);padding:5px 0;justify-content:center}}
+  .cbar{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:6px 0}
+  .cseg{padding:14px 11px;font-size:12.5px;line-height:1.3}
+  .cseg.a{background:color-mix(in srgb,var(--acc2) 16%,var(--panel));flex:0 0 30%}
+  .cseg.b{background:var(--panel);flex:1;color:var(--mut)}
+  .cseg.c{background:color-mix(in srgb,var(--danger) 15%,var(--panel));flex:0 0 30%;border-left:2px dashed var(--danger)}
+  .cseg .ck{font-size:9px;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:5px;font-weight:700}
+  .cseg.a .ck{color:var(--acc2)} .cseg.c .ck{color:var(--danger)} .cseg .ci{color:var(--ink);font-weight:600}
+  .cout{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .cout .co{border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;background:var(--panel)}
+  .cout .co.bad{border-color:color-mix(in srgb,var(--danger) 40%,var(--line));background:color-mix(in srgb,var(--danger) 8%,var(--panel))}
+  .cout .co .ck{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);font-weight:700}
+  .cout .co.bad .ck{color:var(--danger)}
+  .cout .co .cn{font-family:var(--serif);font-size:26px;font-weight:700;margin:6px 0 3px} .cout .co.bad .cn{color:var(--danger)} .cout .co .cd{font-size:12px;color:var(--mut)}
+  .alt{font-family:var(--sans);font-size:14px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:40px}
+  .alt b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <span class="badge">Substack preview · paste this into the composer</span>
+  <span>~1,500 words · <a href="https://complaint-triage-harness.vercel.app">live demo</a></span>
+</div>
+
+<article class="col">
+  <h1>I built an AI reliability harness, then had five critics try to break it</h1>
+  <p class="sub">Accuracy is the metric that lies to you first. So I built the thing that catches what it hides, then convened an adversarial council to destroy it. Two critics succeeded.</p>
+  <div class="meta">By <b>Sidd Chauhan</b> · forward-deployed reliability &amp; agent evaluation</div>
+
+  <p>Here's a number that should scare anyone shipping AI into a regulated business.</p>
+  <p>On the dataset I've been working with, 14,000 real consumer complaints, one product category makes up 73.5% of everything. So an agent that ignores the complaint entirely and always guesses "credit reporting" scores 73.5% accuracy. It's useless, and it looks like a B-minus.</p>
+  <p>That's the whole problem with accuracy. It's the metric everyone reports and the one that lies to you first.</p>
+  <p>So I built a different thing. Not a better classifier. A rig whose only job is to catch the failure accuracy hides. I planted 8 failure modes on purpose to see if it would catch them. Then, because a tool that grades itself is worthless, I convened five adversarial critics to tear the whole thing apart.</p>
+
+  <div class="dia">
+    <div class="flow">
+      <div class="fnode accent"><div class="fk">Real data · CFPB.gov</div><div class="ft">Consumer Complaint DB</div><div class="fs">13,991 real complaints</div></div>
+      <div class="farrow">&rarr;</div>
+      <div class="fnode"><div class="fk">The agent (simple)</div><div class="ft">AI reads 1 complaint</div><div class="fs">which team · how urgent</div></div>
+      <div class="farrow">&rarr;</div>
+      <div class="fnode accent"><div class="fk">The rig (the point)</div><div class="ft">Break it on purpose</div><div class="fs">8 planted failures</div></div>
+      <div class="farrow">&rarr;</div>
+      <div class="fnode danger"><div class="fk">The result</div><div class="ft">Did it catch it?</div><div class="fs">5 of 5 that fired</div></div>
+    </div>
+  </div>
+  <p class="fig-note">The classifier is bait. The rig that catches its silent failures is the actual project.</p>
+
+  <p>Two of the critics caught me. This is what they found, and what I changed.</p>
+
+  <h2>The question that reorders everything</h2>
+  <p>The setup is a diagnosis exercise. Picture a mid-size bank whose complaint-ops manager says her triage agent silently drops fields under load. She's not technical. She owns the regulatory exposure. She's sat through a vendor demo that killed it in the room and fell apart in production, and she was the one who had to explain that upstairs.</p>
+  <p>Her real question isn't "is the AI accurate." It's:</p>
+  <blockquote>"What happens when it's wrong, and will I find out before the regulator does?"</blockquote>
+  <p>Accuracy is the fourth thing on her list. Detection is the first. Once you take that seriously, the whole project inverts. You stop optimizing the model and start building the thing that watches the model.</p>
+
+  <h2>What I built, before the critics showed up</h2>
+  <p>I profiled the data first. Three findings changed the design before I wrote a line of the agent: the 73.5% imbalance (so score per-class, never aggregate), 80% of complaints are redacted (so don't build amount or date extraction, it's noise), and legal threats hide late. Of 1,419 complaints that mention an attorney, 55% carry that signal in the final 40% of the text.</p>
+  <p>Then I wrote down 8 ways the agent would fail, before the agent existed, and pre-registered which 2 I expected to miss. That prediction is the honesty mechanism. You can't grade yourself after the fact and be trusted.</p>
+  <p>The first sweep looked clean. Three planted failures, three caught. I could have shipped that.</p>
+
+  <h2>Then I convened the council</h2>
+  <p>Five critics, each with one job: a skeptic playing the hiring panel, a first-principles logician, a researcher checking my method against how real eval teams work, a contrarian arguing I built the wrong thing, and a bull arguing I'd under-sold it. Same brief, no politeness allowed.</p>
+  <p>The logician found the crack. My "golden" labels weren't gold, they were silver: team labels pulled from a lookup field, urgency labels from a keyword regex I wrote. If the label depends on a keyword and the model reads the same keyword, then my headline truncation result (urgency dropping 76% to 19%) might be measuring the label's dependence on late text, not the model failing. I might have been grading my own regex. He named the exact test to prove it, so I ran it.</p>
+
+  <h2>The test that made the finding better</h2>
+  <p>I re-derived the urgency label from the truncated text the model actually saw, and re-scored.</p>
+
+  <div class="dia">
+    <div class="cbar">
+      <div class="cseg a"><span class="ck">First paragraph</span><span class="ci">"My credit card…"</span></div>
+      <div class="cseg b"><span class="ck">The story</span>dates, back-and-forth…</div>
+      <div class="cseg c"><span class="ck">Last 40% · ✂ cut here</span><span class="ci">"…calling my attorney."</span></div>
+    </div>
+    <div class="cout">
+      <div class="co bad"><span class="ck">vs full-text label</span><div class="cn">19.4%</div><span class="cd">the reported "collapse"</span></div>
+      <div class="co"><span class="ck">vs truncated-text label</span><div class="cn">67.7%</div><span class="cd">correct about what it actually saw</span></div>
+    </div>
+  </div>
+  <p class="fig-note">The gap closes by 48 points, and the meaning flips.</p>
+
+  <p>This isn't the model being dumb. The model is mostly correct about what it was handed. The failure is silent information loss upstream. The pipeline starved the model of the sentence that mattered, and no model upgrade fixes a starved input. The fix is pipeline-level: scan the tail before you truncate. That's a sharper finding than "the model failed," and it's the one Dana actually needs. The critic didn't weaken my result. He turned it into a better one.</p>
+
+  <h2>The moment my own tool caught me</h2>
+  <p>Then the retrieval-miss test. I dropped one team's definition from the prompt, the way a real system loses a slice of its config, and expected that team's accuracy to collapse.</p>
+  <p>It did. Deposits accuracy went from 58% to 0%. Every one of those complaints misrouted. But my detector called it a miss, because I was checking aggregate accuracy, and aggregate only moved from 68.8% to 61.3%, which sits inside the noise. One entire category had rotted to zero and the top-line number shrugged.</p>
+  <p>That is the exact failure this whole project exists to warn about, and it caught me. I'd built a tool to preach "don't trust the aggregate" and then trusted the aggregate. I added per-class collapse detection, and now it catches deposits going to zero while the rest holds. The tool taught me its own lesson.</p>
+
+  <h2>Two failures that never happened, and why I'm reporting that</h2>
+  <p>Two of the eight modes didn't fire at all. The hallucination test should have forced the model to invent a team code. Offered only three of eight teams, it used the valid "I can't route this" escape hatch nine times out of twenty-four and invented nothing. Those are safe misroutes to a human queue, not silent errors. A guardrail I'd built worked, so I report that instead of staging a hallucination to claim a catch.</p>
+  <p>The refusal test sent fifteen genuinely distressing complaints through. Zero refusals. And one mode, drift detection, I can't run at all, because my backend authenticates a single model through a personal CLI. Naming that gap is more useful than faking it.</p>
+
+  <h2>The number that was worse than I said</h2>
+  <p>The critics also caught me over-reading my own headline. I'd written that the agent was "confident when it's wrong," average 0.95. True, but incomplete. When I checked its confidence on the answers it got right, that was 0.97. The two barely differ.</p>
+  <p>So the real finding isn't "overconfident when wrong." It's that the confidence field is decorative. It sits near 0.96 whether the model is right or wrong, which means Dana can't use it as a signal at all. That's worse, and simpler, and I'd missed it until someone made me look.</p>
+
+  <h2>The label finding, and the review that kept me honest</h2>
+  <p>The deepest fix came from the label attack. I built a small gold set by re-labeling 30 cases with a careful, full-context pass, then went back through every disagreement by hand and judged it against my own written routing rules. That review overturned my LLM labels twice, where the model had over-escalated a complaint to "legal" just because it cited a statute. So the review was real, not a rubber stamp.</p>
+  <p>The clean result: my silver labels agreed with the reviewed ones only 67% of the time on team, 77% on urgency. A third of my "ground truth" was wrong. One complaint reading "delete from credit report" was silver-labeled as a vehicle loan, off a bad source tag. The correct answer, and the agent's answer, was credit reporting, and my silver score penalized the agent for being right.</p>
+  <p>Against the reviewed labels the agent scores near-perfect on team. I'm not going to sell you that number, because I adjudicated those calls toward the same model family the agent belongs to, so it's confounded. I treat it as suggestive.</p>
+  <p>Here's the part I trust more. On the two cases where my review overturned the model's label, the model had said "legal" and I ruled "standard" because nobody named an attorney. The agent had also said "standard." Where the labeler was wrong, the agent was right. That's two data points, not a headline, but it cuts against the idea that the agent is only agreeing with itself.</p>
+  <p>What survives all of it cleanly: my silver labels are wrong a third of the time, which means the accuracy number built on them was never trustworthy. Same thesis, proven from a second direction. Burying that would be the exact disease this project diagnoses.</p>
+
+  <h2>Why I won't give you a clean headline</h2>
+  <p>I could tell you the harness caught every failure I threw at it. It would be a lie by omission. The honest version: of the five failure modes that actually manifested, it caught all five, including one it missed until a critic made me fix it. Two modes never fired. One can't run here. The labels are silver, pending human review. The stakeholder is invented. The whole thing is offline eval with no live user and no blast radius.</p>
+  <p>I'm naming all of that on purpose. The failure this project exists to catch is a system that's confident when it's wrong. If I reported these results with more confidence than the evidence supports, I'd be the bug.</p>
+
+  <h2>The one lesson</h2>
+  <p>If you're shipping AI into anything that matters, the deliverable was never "it works." It's "here's exactly how it fails, here's how you'll know before it costs you, and here's what I got wrong when I checked."</p>
+  <p>Build the thing that catches the failure. Then let someone try to break it. Then believe them.</p>
+
+  <hr>
+  <p>Try the live demo, see the full 8-mode scoreboard, and read the code: <a href="https://complaint-triage-harness.vercel.app">complaint-triage-harness.vercel.app</a></p>
+
+  <div class="alt">
+    <b>Title options</b> (pick one in the Substack title field, delete this box before publishing):<br>
+    1. I Built an AI Reliability Harness, Then Had Five Critics Try to Break It<br>
+    2. My Own Tool Caught Me: Building an Eval That Catches What Accuracy Hides<br>
+    3. The AI Metric That Lies to You First<br>
+    4. I Convened Five Critics to Destroy My Own Project. Two Succeeded.
+  </div>
+</article>
+</body>
+</html>

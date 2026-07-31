@@ -1,0 +1,11 @@
+# Raw corpus (43MB) — regenerate with `python src/salvage.py`
+# Public CFPB data; not committed to keep the repo lean.
+data/complaints.jsonl
+data/raw_stream.json
+
+__pycache__/
+*.pyc
+.DS_Store
+.vercel/
+site/.vercel/
+.env
