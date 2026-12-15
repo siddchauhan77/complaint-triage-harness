@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Complaint Triage Reliability Harness — a failure-analysis project</title>
-<meta name="description" content="An agent that triages 13,991 real CFPB complaints — and the machinery that tells you when it's wrong. A forward-deployed reliability project by Sidd Chauhan.">
+<meta name="description" content="A reliability harness built from 13,991 public CFPB complaint narratives, with an 80-case stratified baseline evaluation. A forward-deployed reliability project by Sidd Chauhan.">
 <style>
   :root{
     --bg:#0c0d10; --panel:#131519; --line:#23262e; --ink:#e9ebf0; --mut:#9aa0ac;
@@ -165,7 +165,7 @@
 <header class="hero">
   <div class="wrap">
     <p class="kicker">Forward-Deployed Reliability · Case Study</p>
-    <h1>An agent that triages 13,991 real complaints — and the machinery that tells you when it&rsquo;s wrong.</h1>
+    <h1>Finding hidden AI complaint-triage failures before release</h1>
     <p class="lede">Anyone can build a classifier. The FDE job is proving what happens on the day it fails silently — before the regulator finds out first. This is that project, built for one imaginary bank and eight deliberate ways to break it.</p>
     <div class="byline">
       <span><b>Sidd Chauhan</b></span>
@@ -174,6 +174,7 @@
     </div>
   </div>
 </header>
+<section id="business-value"><div class="wrap"><p class="sec-no">Executive brief · Evidence and value</p><h2>Better release decisions, not a claim of avoided incidents</h2><p>The public corpus contains 13,991 narratives. The baseline evaluation uses 80 stratified cases; the legal slice contains 31. Five of eight planned faults manifested and all five were detected. Two did not manifest; one could not be tested.</p><div class="cols"><div class="card"><h4>Measured offline</h4><p>Legal-threat detection: 77.4% to 19.4% after truncation. Reported confidence: 0.97 to 0.94. Deposit-class accuracy: 58% to 0% after retrieval miss.</p></div><div class="card"><h4>Potential business value</h4><p>Identify risky releases, reduce debugging effort, and improve escalation quality. These are hypotheses; no live incident savings, customer adoption or regulatory compliance is established.</p></div></div><h3>How to run a stakeholder pilot</h3><ol><li>Use public or approved de-identified examples in a sandbox.</li><li>Agree on critical-case labels and acceptance thresholds with operations and compliance.</li><li>Compare current evaluation with the harness on blinded fault cases; measure detection, false alarms and diagnosis time.</li><li>Review evidence and approve, repair or reject the release manually. Do not route live complaints.</li></ol><p><a href="https://github.com/siddchauhan77/complaint-triage-harness/blob/main/docs/PILOT-AND-HANDOFF.md">Pilot protocol and evidence boundaries</a> · <a href="demo.html">Interactive demonstration</a></p></div></section>
 
 <section id="tldr">
   <div class="wrap">
@@ -228,7 +229,7 @@
     <p class="mut">The stakeholder is <b style="color:var(--ink)">Dana</b> — eleven years at the bank, six running this team, not technical, owns the regulatory exposure. She has sat through a vendor demo that went well in the room and badly in production. Her posture isn&rsquo;t hostility. It&rsquo;s scar tissue.</p>
     <blockquote>
       &ldquo;What happens when it&rsquo;s wrong, and will I find out before the regulator does?&rdquo;
-      <span class="attr">— Dana&rsquo;s actual question. Not &ldquo;is the AI accurate.&rdquo;</span>
+      <span class="attr">— Illustrative question from a fictional stakeholder. Not &ldquo;is the AI accurate.&rdquo;</span>
     </blockquote>
     <p class="mut">Accuracy is the <em>fourth</em> thing on her list. That reordering is the whole project.</p>
   </div>
@@ -249,10 +250,10 @@
         <h4>What I&rsquo;m building</h4>
         <ul>
           <li>Agent → product, urgency, owning team, confidence, one-line rationale</li>
-          <li>Hand-labeled golden set with a documented stratification rationale</li>
-          <li>An eval gate that blocks a deploy when accuracy drops</li>
+          <li>Silver labels, a stratified evaluation set and a 30-case LLM-assisted reference subset with human adjudication</li>
+          <li>An offline evaluation gate that flags failures for a human release decision; CI integration remains proposed</li>
           <li>Deliberate failure injection across 8 modes</li>
-          <li>Drift detection that fires when behavior shifts</li>
+          <li>Detector checks for behavioral changes; model-swap drift was not tested</li>
         </ul>
       </div>
       <div class="card nope">
