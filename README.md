@@ -124,3 +124,7 @@ python src/controls.py
 Inference runs through the `codex` CLI. Swap `agent.classify()` for another provider or production adapter.
 
 Built by [Sidd Chauhan](https://siddchauhan.vercel.app) as evidence for AI Solutions Engineer, Forward Deployed Engineer, AI implementation, and evaluation-focused roles.
+
+## Stakeholder pilot and handoff
+
+[Read the pilot protocol, acceptance criteria and evidence boundaries](docs/PILOT-AND-HANDOFF.md). This is a portfolio prototype; organizational adoption and impact require an external pilot.
